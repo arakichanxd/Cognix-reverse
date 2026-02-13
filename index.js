@@ -66,9 +66,36 @@ const PORT = process.env.PORT || 4001;
 const COGNIX_BASE = "https://www.cognixai.co";
 const REFRESH_INTERVAL = (parseInt(process.env.REFRESH_INTERVAL_MINUTES) || 30) * 60 * 1000;
 
-// ─── Cookie Management ───────────────────────────────────────────────
+// ─── Cookie Persistence ───────────────────────────────────────────────
+const SESSION_FILE = path.join(__dirname, "session.json");
+
+function loadSession() {
+  if (fs.existsSync(SESSION_FILE)) {
+    try {
+      const data = fs.readFileSync(SESSION_FILE, "utf8");
+      const diskSession = JSON.parse(data);
+      if (diskSession.sessionToken) {
+        console.log("[💾] Loaded session from session.json");
+        return diskSession;
+      }
+    } catch (e) {
+      console.error("[!] Failed to load session.json:", e.message);
+    }
+  }
+  return null;
+}
+
+function saveSession() {
+  try {
+    fs.writeFileSync(SESSION_FILE, JSON.stringify(cookieStore, null, 2));
+    // console.log("[💾] Session saved to session.json"); // Verbose?
+  } catch (e) {
+    console.error("[!] Failed to save session:", e);
+  }
+}
+
 // Mutable cookie store — auto-refresh will update these
-const cookieStore = {
+let cookieStore = loadSession() || {
   sessionToken: process.env.COGNIX_SESSION_TOKEN || "",
   sessionData: process.env.COGNIX_SESSION_DATA || "",
   authState: process.env.COGNIX_AUTH_STATE || "",
@@ -114,6 +141,7 @@ function updateCookiesFromResponse(res) {
 
   if (updated) {
     console.log("[🍪] Cookies refreshed from response headers");
+    saveSession(); // Persist changes!
   }
   return updated;
 }
