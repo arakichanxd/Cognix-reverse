@@ -842,10 +842,10 @@ app.get("/", (req, res) => {
 });
 
 // ─── Start ────────────────────────────────────────────────────────────
-app.listen(PORT, "127.0.0.1", () => {
+app.listen(PORT, "0.0.0.0", () => {
   const hasCookies = !!(cookieStore.sessionToken && cookieStore.cfClearance);
 
-  console.log(`\n🧠 Cognix Proxy running at http://127.0.0.1:${PORT}`);
+  console.log(`\n🧠 Cognix Proxy running at http://0.0.0.0:${PORT}`);
   console.log(`   Models:  ${Object.keys(MODEL_MAP).length} available`);
   console.log(`   Cookies: ${hasCookies ? "✓ configured" : "✗ NOT SET — fill in .env"}`);
   console.log(`   Refresh: every ${REFRESH_INTERVAL / 60000} minutes`);

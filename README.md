@@ -44,6 +44,41 @@ print(r.choices[0].message.content)
 curl http://127.0.0.1:4001/v1/models
 ```
 
+
+## Image Generation & Editing
+
+### Generate Image
+Post to `/v1/images/generations`:
+```bash
+curl http://127.0.0.1:4001/v1/images/generations \
+  -H "Content-Type: application/json" \
+  -d '{"prompt":"a tiny cute robot","model":"imagen-4","size":"1024x1024"}'
+```
+- **Caching**: Images are saved locally to `generated/` and served via URL.
+- **Formats**: Use `"response_format": "b64_json"` for base64 output.
+
+### Edit Image
+Post to `/v1/images/edits` (multipart/form-data):
+```bash
+curl http://127.0.0.1:4001/v1/images/edits \
+  -F "image=@avatar.jpg" \
+  -F "prompt=make it blue" \
+  -F "model=imagen-4"
+```
+
+## Features
+
+### Session Persistence ("Tic Tac Toe")
+- The server automatically refreshes your session every 30 minutes.
+- Updated cookies are saved to `session.json`.
+- On restart, the server loads the active session from `session.json`, ensuring continuous uptime without manual intervention.
+
+### Verification
+Run the full test suite to verify all endpoints:
+```bash
+node verify_all.js
+```
+
 ## Available Models
 
 | Model ID | Provider |
@@ -65,3 +100,35 @@ curl http://127.0.0.1:4001/v1/models
 | `deepseek-v3` | DeepSeek |
 | `llama-4-scout` | Groq |
 | `qwen-2.5` | Qwen |
+
+## Deployment (PM2)
+
+For production deployment with auto-restart capabilities, use [PM2](https://pm2.keymetrics.io/):
+
+1. **Install PM2**:
+   ```bash
+   npm install pm2 -g
+   ```
+
+2. **Start the Server**:
+   ```bash
+   pm2 start ecosystem.config.js
+   ```
+
+3. **Monitor**:
+   ```bash
+   pm2 logs cognix-proxy
+   pm2 status
+   ```
+
+4. **Startup Hook** (Auto-start on reboot):
+   ```bash
+   pm2 startup
+   pm2 save
+   ```
+
+## Development
+- **Tests**: Run verification scripts in `tests/`:
+  ```bash
+  node tests/verify_all.js
+  ```
